@@ -31,6 +31,7 @@ import Get from "../../api/model/subscription/get.js";
 import Put from "../../api/model/subscription/put.js";
 import { addDrag } from "../shared/drag-and-droppable-rows.js";
 import { getViewRange } from "../../support/get-viewrange.js";
+import { financialMonthStart } from "../../support/financial-month.js";
 
 window.enableDates = false;
 
@@ -490,7 +491,10 @@ let index = function () {
         amountPerPeriod(amount, repeatFreq, skip) {
             skip = parseInt(skip);
             skip = skip + 1;
-            const viewRange = window.store.get("viewrange");
+            let viewRange = window.store.get("viewrange");
+            if (null !== financialMonthStart(viewRange)) {
+                viewRange = "1M"; // only the length counts here, and there are 12 of both in a year.
+            }
 
             // merge some common cases:
             if ("monthly" === repeatFreq && "1M" === viewRange) {

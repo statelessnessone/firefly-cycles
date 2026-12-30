@@ -32,6 +32,7 @@ use FireflyIII\Http\Requests\PreferencesRequest;
 use FireflyIII\Models\Account;
 use FireflyIII\Models\Preference;
 use FireflyIII\Repositories\Account\AccountRepositoryInterface;
+use FireflyIII\Support\Calendar\FinancialMonth;
 use FireflyIII\Support\Facades\AppConfiguration;
 use FireflyIII\Support\Facades\Navigation;
 use FireflyIII\Support\Facades\Preferences;
@@ -169,6 +170,7 @@ final class PreferencesController extends Controller
             'locale'             => $locale,
             'tjOptionalFields'   => $tjOptionalFields,
             'viewRange'          => $viewRange,
+            'financialMonth'     => FinancialMonth::fromPeriod($viewRange),
             'customFiscalYear'   => $customFiscalYear,
             'listPageSize'       => $listPageSize,
             'fiscalYearStart'    => $fiscalYearStart,
@@ -215,8 +217,13 @@ final class PreferencesController extends Controller
         //        unset($all);
 
         // view range:
-        Log::debug(sprintf('Let viewRange to "%s"', $request->input('viewRange')));
-        Preferences::set('viewRange', $request->input('viewRange'));
+        $viewRange         = $request->input('viewRange');
+        if (FinancialMonth::PREFIX === $viewRange) {
+            // the start day is a separate field in the form. It becomes part of the view range: "FM20".
+            $viewRange = FinancialMonth::onDay((int) $request->input('financialMonthStart', FinancialMonth::FIRST_DAY))->period();
+        }
+        Log::debug(sprintf('Let viewRange to "%s"', $viewRange));
+        Preferences::set('viewRange', $viewRange);
         // forget session values:
         session()->forget('start');
         session()->forget('end');

@@ -40,8 +40,13 @@ import {
     subWeeks,
     subYears,
 } from "date-fns";
+import { financialMonth, financialMonthStart } from "./financial-month.js";
 
 function getViewRange(viewRange, today) {
+    const startDay = financialMonthStart(viewRange);
+    if (null !== startDay) {
+        return financialMonth(today, startDay);
+    }
     let start;
     let end;
 
@@ -156,6 +161,10 @@ function getViewRange(viewRange, today) {
 }
 
 function addPeriod(date, viewRange) {
+    const startDay = financialMonthStart(viewRange);
+    if (null !== startDay) {
+        return financialMonth(date, startDay, 1);
+    }
     let nextPeriodStart;
     let nextPeriodEnd;
     switch (viewRange) {
@@ -264,6 +273,10 @@ function addPeriod(date, viewRange) {
 }
 
 function subtractPeriod(date, viewRange) {
+    const startDay = financialMonthStart(viewRange);
+    if (null !== startDay) {
+        return financialMonth(date, startDay, -1);
+    }
     let prevPeriodStart;
     let prevPeriodEnd;
     switch (viewRange) {

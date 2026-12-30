@@ -28,6 +28,7 @@ use FireflyIII\Exceptions\FireflyException;
 use FireflyIII\Exceptions\IntervalException;
 use FireflyIII\Helpers\Fiscal\FiscalHelperInterface;
 use FireflyIII\Support\Calendar\Calculator;
+use FireflyIII\Support\Calendar\FinancialMonth;
 use FireflyIII\Support\Calendar\Periodicity;
 use FireflyIII\Support\Facades\Preferences;
 use FireflyIII\Support\Facades\Steam;
@@ -49,6 +50,10 @@ final class Navigation
     public function addPeriod(Carbon $theDate, string $repeatFreq, int $skip = 0): Carbon
     {
         $date        = clone $theDate;
+        if (FinancialMonth::fromPeriod($repeatFreq) instanceof FinancialMonth) {
+            // the day of the month stays the same, so one step is as long as a calendar month.
+            return $this->nextDateByInterval($date, Periodicity::Monthly, $skip);
+        }
         $functionMap = [
             '1D'        => Periodicity::Daily,
             'daily'     => Periodicity::Daily,
@@ -185,6 +190,10 @@ final class Navigation
 
     public function endOfPeriod(Carbon $end, string $repeatFreq): Carbon
     {
+        $financialMonth = FinancialMonth::fromPeriod($repeatFreq);
+        if ($financialMonth instanceof FinancialMonth) {
+            return $financialMonth->end($end);
+        }
         $currentEnd  = clone $end;
         // Log::debug(sprintf('Now in endOfPeriod("%s", "%s").', $currentEnd->toIso8601String(), $repeatFreq));
         if ('MTD' === $repeatFreq && $end->isFuture()) {
@@ -370,6 +379,7 @@ final class Navigation
         ];
 
         $currentEnd  = clone $theCurrentEnd;
+        $currentEnd  = FinancialMonth::fromPeriod($repeatFreq)?->end($currentEnd) ?? $currentEnd;
 
         if (array_key_exists($repeatFreq, $functionMap)) {
             $function = $functionMap[$repeatFreq];
@@ -466,6 +476,11 @@ final class Navigation
     public function periodShow(Carbon $theDate, string $repeatFrequency): string
     {
         $date      = clone $theDate;
+        $financialMonth = FinancialMonth::fromPeriod($repeatFrequency);
+        if ($financialMonth instanceof FinancialMonth) {
+            // always both dates, never the name of a month. "December" could be either kind.
+            return $this->periodTitleByRange($financialMonth->start($date), $financialMonth->end($date));
+        }
         $formatMap = [
             '1D'      => (string) trans('config.specific_day_js'),
             'daily'   => (string) trans('config.specific_day_js'),
@@ -650,6 +665,10 @@ final class Navigation
     public function startOfPeriod(Carbon $theDate, string $repeatFreq): Carbon
     {
         $date         = clone $theDate;
+        $financialMonth = FinancialMonth::fromPeriod($repeatFreq);
+        if ($financialMonth instanceof FinancialMonth) {
+            return $financialMonth->start($date);
+        }
         // Log::debug(sprintf('Now in startOfPeriod("%s", "%s")', $date->toIso8601String(), $repeatFreq));
         $functionMap  = [
             '1D'        => 'startOfDay',
@@ -729,6 +748,9 @@ final class Navigation
     {
         $subtract ??= 1;
         $date        = clone $theDate;
+        if (FinancialMonth::fromPeriod($repeatFreq) instanceof FinancialMonth) {
+            return $date->subMonthsNoOverflow($subtract);
+        }
         // 1D 1W 1M 3M 6M 1Y
         $functionMap = [
             '1D'      => 'subDays',
@@ -820,6 +842,10 @@ final class Navigation
     public function updateEndDate(string $range, Carbon $start): Carbon
     {
         Log::debug(sprintf('updateEndDate("%s", "%s")', $range, $start->format('Y-m-d')));
+        $financialMonth = FinancialMonth::fromPeriod($range);
+        if ($financialMonth instanceof FinancialMonth) {
+            return $financialMonth->end($start);
+        }
         $functionMap = ['1D' => 'endOfDay', '1W' => 'endOfWeek', '1M' => 'endOfMonth', '3M' => 'lastOfQuarter', 'custom' => 'startOfMonth']; // this only happens in test situations.
         $end         = clone $start;
 
@@ -867,6 +893,10 @@ final class Navigation
     public function updateStartDate(string $range, Carbon $start): Carbon
     {
         Log::debug(sprintf('updateStartDate("%s", "%s")', $range, $start->format('Y-m-d')));
+        $financialMonth = FinancialMonth::fromPeriod($range);
+        if ($financialMonth instanceof FinancialMonth) {
+            return $financialMonth->start($start);
+        }
         $functionMap = [
             '1D'     => 'startOfDay',
             '1W'     => 'startOfWeek',

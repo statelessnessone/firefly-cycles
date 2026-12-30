@@ -45,11 +45,11 @@ return [
     'accounts_create_asset_virtual'                           => 'It can sometimes help to give your account a virtual balance: an extra amount always added to or removed from the actual balance.',
 
     // budgets index
-    'budgets_index_intro'                                     => 'Budgets are used to manage your finances and form one of the core functions of Firefly III.',
+    'budgets_index_intro'                                     => 'Your budget is made up of components. It is used to manage your finances and forms one of the core functions of Firefly III.',
     'budgets_index_see_expenses_bar'                          => 'Spending money will slowly fill this bar.',
-    'budgets_index_navigate_periods'                          => 'Navigate through periods to easily set budgets ahead of time.',
-    'budgets_index_new_budget'                                => 'Create new budgets as you see fit.',
-    'budgets_index_list_of_budgets'                           => 'Use this table to set the amounts for each budget and see how you are doing.',
+    'budgets_index_navigate_periods'                          => 'Navigate through periods to easily set your budget ahead of time.',
+    'budgets_index_new_budget'                                => 'Create new components as you see fit.',
+    'budgets_index_list_of_budgets'                           => 'Use this table to set the amounts for each component and see how you are doing.',
     'budgets_index_outro'                                     => 'To learn more about budgeting, checkout the help icon in the top right corner.',
 
     // reports (index)
@@ -79,7 +79,7 @@ return [
     // create transaction
     'transactions_create_switch_box'                          => 'Use these buttons to quickly switch the type of transaction you wish to save.',
     'transactions_create_ffInput_category'                    => 'You can freely type in this field. Previously created categories will be suggested.',
-    'transactions_create_withdrawal_ffInput_budget'           => 'Link your withdrawal to a budget for better financial control.',
+    'transactions_create_withdrawal_ffInput_budget'           => 'Link your withdrawal to a budget component for better financial control.',
     'transactions_create_withdrawal_currency_dropdown_amount' => 'Use this dropdown when your withdrawal is in another currency.',
     'transactions_create_deposit_currency_dropdown_amount'    => 'Use this dropdown when your deposit is in another currency.',
     'transactions_create_transfer_ffInput_piggy_bank_id'      => 'Select a piggy bank and link this transfer to your savings.',

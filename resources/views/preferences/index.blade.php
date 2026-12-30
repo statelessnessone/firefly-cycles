@@ -286,6 +286,18 @@
                                         <div class="radio">
                                             <label>
                                                 <input type="radio" name="viewRange"
+                                                       value="FM" @if(null !== $financialMonth) checked @endif>
+                                                {{ __('firefly.pref_financial_month') }}
+                                                <input type="number" class="form-control form-control-sm d-inline-block w-auto @error('financialMonthStart') is-invalid @enderror"
+                                                       name="financialMonthStart" min="1" max="28" step="1" autocomplete="off"
+                                                       aria-label="{{ __('firefly.pref_financial_month') }}"
+                                                       value="{{ old('financialMonthStart', $financialMonth?->startDay ?? 1) }}">
+                                            </label>
+                                            <p class="text-muted"><small>{{ __('firefly.pref_financial_month_help') }}</small></p>
+                                        </div>
+                                        <div class="radio">
+                                            <label>
+                                                <input type="radio" name="viewRange"
                                                        value="last30" @if($viewRange === 'last30') checked @endif>
                                                 {{ __('firefly.pref_last30') }}
                                             </label>

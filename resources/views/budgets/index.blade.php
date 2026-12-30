@@ -43,8 +43,55 @@
             </div>
         </div>
     </div>
+    @php
+        // amounts for another period, such as 20 December to 19 January in a calendar month, cannot be added up here.
+        $showSummary = count($sums['budgeted']) > 0;
+        foreach ($budgets as $budget) {
+            foreach ($budget['budgeted'] as $budgetLimit) {
+                $showSummary = $showSummary && $budgetLimit['in_range'];
+            }
+        }
+    @endphp
+    @if($showSummary)
+        {{-- the whole budget at the top: planned, spent and left, for exactly this period. --}}
+        @foreach($sums['budgeted'] as $currencyId => $sum)
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <div class="card mb-2">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ trans('firefly.budget_summary', ['start' => $start->isoFormat($monthAndDayFormat), 'end' => $end->isoFormat($monthAndDayFormat)]) }}</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-1">
+                                <div class="col-4">{{ __('firefly.budget_planned') }}:
+                                    <span class="budgeted_amount" data-currency="{{ $currencyId }}">{!! format_amount_by_symbol($sum['amount'], $sum['currency_symbol'], $sum['currency_decimal_places']) !!}</span>
+                                </div>
+                                <div class="col-4 text-center">{{ __('firefly.spent') }}:
+                                    {!! format_amount_by_symbol($sums['spent'][$currencyId]['amount'] ?? '0', $sum['currency_symbol'], $sum['currency_decimal_places']) !!}
+                                </div>
+                                <div class="col-4 text-end">{{ __('firefly.left') }}:
+                                    {!! format_amount_by_symbol($sums['left'][$currencyId]['amount'], $sum['currency_symbol'], $sum['currency_decimal_places']) !!}
+                                </div>
+                            </div>
+                            <div class="progress-stacked spent_bar" data-id="0" data-budgeted="{{ $sum['amount'] }}" data-spent="{{ $sums['spent'][$currencyId]['amount'] ?? '0' }}">
+                                <div class="progress progress-red" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%">
+                                    <div class="progress-bar bg-warning"></div>
+                                </div>
+                                <div class="progress progress-orange" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%">
+                                    <div class="progress-bar bg-danger"></div>
+                                </div>
+                                <div class="progress progress-blue" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%">
+                                    <div class="progress-bar bg-info"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    @endif
     <!-- available budget configurator. -->
-    @if(0 === count($availableBudgets))
+    @if(!$showSummary && 0 === count($availableBudgets))
         <div class="row">
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
                 <div class="card mb-2">
@@ -88,7 +135,7 @@
     @php
     $boxSize = count($availableBudgets) > 1 ? 6 : 12;
     @endphp
-    @if(count($availableBudgets) > 0)
+    @if(!$showSummary && count($availableBudgets) > 0)
         <div class="row">
             @foreach($availableBudgets as $budget)
                 <div class="col-lg-{{ $boxSize }} col-md-12 col-sm-12 col-xs-12">
