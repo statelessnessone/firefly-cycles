@@ -32,16 +32,21 @@ nothing in the database is converted.
 
 ## Try it
 
-**Make a backup of your database first.** Then build the image, which is the official one with these changes laid over it:
+**Make a backup of your database first.** Then, where you now have `docker.io/fireflyiii/core`, use:
 
-```bash
-git clone https://github.com/statelessnessone/firefly-cycles.git
-cd firefly-cycles
-podman build -f cycles/Containerfile -t firefly-cycles:6.7.25 .
+```
+ghcr.io/statelessnessone/firefly-cycles:6.7.25
 ```
 
-Use `localhost/firefly-cycles:6.7.25` where you now have `docker.io/fireflyiii/core`. With Docker, write `docker build` and
-leave out `localhost/`. To go back, first choose another view range in Preferences, then use the official image again.
+That is the official image with these changes laid over it, for amd64 and arm64. Your database, settings and uploads stay where
+they are. To go back, first choose another view range in Preferences, then use the official image again.
+
+Would you rather build it yourself? The steps are in [cycles/Containerfile](cycles/Containerfile).
+
+### Version numbers
+
+`6.7.25-cycles.1` is Firefly III 6.7.25 with revision 1 of the changes in this fork. The tag `6.7.25` is always the newest revision
+for that version of Firefly III. Inside the app you will see the plain Firefly III version.
 
 ## Good to know
 
