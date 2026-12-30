@@ -1,0 +1,28 @@
+# firefly-cycles: the official Firefly III image with the changes of this fork laid over it.
+#
+#   git clone https://github.com/statelessnessone/firefly-cycles.git
+#   cd firefly-cycles
+#   podman build -f cycles/Containerfile -t firefly-cycles:6.7.25 .
+#
+# Docker works too. Then use localhost/firefly-cycles:6.7.25 (Docker: firefly-cycles:6.7.25) where you now have
+# docker.io/fireflyiii/core. Your database, settings and uploads stay where they are.
+
+FROM docker.io/library/node:22-slim AS browser
+WORKDIR /src
+COPY package.json package-lock.json ./
+COPY resources/assets ./resources/assets
+RUN npm ci --no-audit --no-fund
+RUN cd resources/assets/v3 && npx vite build
+
+FROM docker.io/fireflyiii/core:version-6.7.25
+WORKDIR /var/www/html
+COPY --chown=www-data:www-data app/Http/Controllers/PreferencesController.php app/Http/Controllers/
+COPY --chown=www-data:www-data app/Http/Requests/PreferencesRequest.php app/Http/Requests/
+COPY --chown=www-data:www-data app/Support/Navigation.php app/Support/
+COPY --chown=www-data:www-data app/Support/Calendar/FinancialMonth.php app/Support/Calendar/
+COPY --chown=www-data:www-data resources/lang/en_US resources/lang/en_US
+COPY --chown=www-data:www-data resources/views/budgets/index.blade.php resources/views/budgets/
+COPY --chown=www-data:www-data resources/views/preferences/index.blade.php resources/views/preferences/
+COPY --chown=www-data:www-data cycles/browser-texts.php cycles/
+COPY --from=browser --chown=www-data:www-data /src/public/build public/build
+RUN php cycles/browser-texts.php
